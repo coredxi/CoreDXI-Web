@@ -4,7 +4,10 @@ import { ArrowRight, BrainCircuit, BarChart3, Network, CheckCircle2 } from "luci
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { getPageContent } from "@/lib/page-content";
-import { SOLUTIONS_CONTENT_DEFAULTS } from "@/lib/page-content/solutions";
+import {
+  SOLUTIONS_CONTENT_DEFAULTS,
+  shouldShowBrochureButton,
+} from "@/lib/page-content/solutions";
 import { TrackedCtaLink } from "@/components/analytics/TrackedCtaLink";
 import { BrochureDownloadButton } from "@/components/solutions/BrochureDownloadButton";
 import { SAFETY_DOCS_DEMO_SOURCE } from "@/lib/ax-check/catalog";
@@ -121,9 +124,9 @@ export default async function SolutionsPage() {
                       도입 문의
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </TrackedCtaLink>
-                    {/* [홍보팀] AX 컨설팅 카드 전용 — 소개서 다운로드 버튼. URL을 비우면
-                        관리자 화면에서 임시로 숨길 수 있다. */}
-                    {solution.badge === "AX 컨설팅" && content.brochureUrl && (
+                    {/* [홍보팀] AX 전환 컨설팅 카드(두 번째 카드) 전용 — 소개서 다운로드 버튼.
+                        카드 문구를 바꿔도 영향 없음. URL을 비우면 관리자 화면에서 임시로 숨길 수 있다. */}
+                    {shouldShowBrochureButton(i, content.brochureUrl) && (
                       <BrochureDownloadButton
                         href={content.brochureUrl}
                         label={content.brochureLabel}

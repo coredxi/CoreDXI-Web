@@ -167,6 +167,9 @@
 
 ## 2. 개선이 필요한 항목 🔧
 
+- ✅ **`/solutions` 소개서 버튼 사라짐 복구 (2026-12-06)** — 노출 조건이 배지 문구(`=== "AX 컨설팅"`) 비교라 11/13 CMS 문구 변경("AX 전환 컨설팅") 후 버튼이 사라졌음. 카드 위치(`BROCHURE_CARD_INDEX`) + URL 유무 기준으로 변경, 스키마 변경 없음. 문구 비교로 기능을 켜고 끄는 다른 곳: 코드 조사 결과 없음(2026-12-06 `src/` 전수 검색)
+- 💡 **블로그 OG 기본 템플릿 배경에 예전 SVG 커버 느낌(그라데이션·둥근 테두리 패널) 재현** — 선택 과제, 사용자 결정(2026-12-06): 현재 단색 네이비 유지
+
 - ✅ **E2E 운영 쓰기 차단 + 관리자 "테스트 데이터 정리" (2026-11-08 착수·완료, PR #17 squash `1e48044` 운영 배포, 사용자 1안)** — 로컬 E2E가 운영 DB·Resend를 그대로 써서 11/8 전체 실행 시 운영에 테스트 리드·문의가 생긴 사고 대응. ① 쓰기 스펙(ax-check·contact-form·admin-blog-publish·admin-newsletter·password-reset)은 `E2E_ALLOW_WRITES=1` + `E2E_CONFIRM_DB_HOST` 2단 확인 없으면 skip ② `/admin/contact`·`/admin/leads`에 SUPER_ADMIN 전용 "테스트 데이터 정리"(`[E2E TEST]` 표식 AND 조건). E2E 전용 DB(2안)는 미채택. 설계: `docs/superpowers/specs/2026-11-08-e2e-prod-write-guard-design.md`. ✅ 운영 기존 테스트 데이터 정리(2026-11-08, 사용자 실행 — 문의 21건 삭제, 잔여 문의 7·리드 3건 모두 비E2E 확인)
   - 운영 메모 — 기본 `npm run test:e2e`(=`test:e2e:readonly`)는 쓰기 스펙을 건너뛴다(운영 DB 보호)
   - 운영 메모 — 한 스펙만: `npx playwright test e2e/<파일>.spec.ts` (Windows에서 `npm run … -- <필터>` 사용 금지 — 필터 미전달로 전체 실행됨)

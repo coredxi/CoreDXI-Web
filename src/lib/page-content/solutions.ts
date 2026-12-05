@@ -35,6 +35,21 @@ export type SolutionsContent = {
   caseStudyDemoLabel: string;
 };
 
+/**
+ * [홍보팀] 소개서 다운로드 버튼이 붙는 솔루션 카드의 위치(0부터, 두 번째 카드 = AX 전환 컨설팅).
+ * 카드 3개는 개수·순서가 고정이라(관리자 화면에서 추가·삭제·순서 변경 불가) 위치가 곧 식별자다.
+ * 배지·제목 문구를 바꿔도 버튼은 그대로 보인다(2026-12-06, 문구 비교 방식에서 변경).
+ */
+export const BROCHURE_CARD_INDEX = 1;
+
+/** [홍보팀] 해당 카드에 소개서 버튼을 그릴지 — 카드 위치 + URL 유무로만 판단(문구 무관). */
+export function shouldShowBrochureButton(
+  cardIndex: number,
+  brochureUrl: string
+): boolean {
+  return cardIndex === BROCHURE_CARD_INDEX && brochureUrl.trim() !== "";
+}
+
 export const SOLUTIONS_CONTENT_DEFAULTS: SolutionsContent = {
   heroBadge: "AI 기반 AX 전환 솔루션",
   heroTitleLine1: "복잡한 협업은 심플하게,",

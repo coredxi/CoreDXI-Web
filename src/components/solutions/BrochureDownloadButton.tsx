@@ -28,6 +28,7 @@ export function BrochureDownloadButton({ href, label, location, className }: Pro
       download
       target="_blank"
       rel="noopener"
+      data-cta-location={location}
       onClick={() => trackEvent("cta_click", { cta_location: location })}
       className={cn(
         buttonVariants({ variant: "outline", size: "lg" }),
