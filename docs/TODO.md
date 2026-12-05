@@ -157,6 +157,8 @@
 - [x] PR #13 병합(c0c0dc5)·운영 배포 완료(2026-10-26), 운영 CSP·CTA ref·사이트맵 확인
 - [ ] 운영 실제출 검증: ref=internal-test → /admin/leads 반영 확인 후 테스트 리드 삭제
 - [ ] GA4 실시간 user_engagement 수신 확인
+- [x] 회사 소식 2편 slug 정리(2026-12-05) — `post-f661471d71`→`blog-reopen`, `3-ax-ax`→`ax-check-and-brochure`(ID 기준 데이터 수정, `scripts/one-off/2026-12-05-fix-blog-slugs.ts`), 옛 주소는 `next.config.ts` 308 리다이렉트
+- [ ] 관리자 블로그 에디터에 slug 입력란(자동 생성값 미리보기·수정·중복 검사) — 4주차 점검 이후 블로그 자동화 논의 때 우선순위 결정
 
 ---
 

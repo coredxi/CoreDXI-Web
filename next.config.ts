@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
         destination: "https://www.coredxi.com/:path",
         permanent: true,
       },
+      // 2026-12-05 회사 소식 2편 slug 정리 — 옛 자동 생성 주소 보존
+      { source: "/blog/post-f661471d71", destination: "/blog/blog-reopen", permanent: true },
+      { source: "/blog/3-ax-ax", destination: "/blog/ax-check-and-brochure", permanent: true },
     ];
   },
   async headers() {
