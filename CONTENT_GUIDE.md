@@ -731,7 +731,7 @@ A: 각 컴포넌트 파일(`Header.tsx`, `Hero.tsx` 등)을 열면 `[홍보팀]`
 
 ## 18. 소개서 PDF 교체·문구 수정 방법
 
-> **2026-09-03 추가** — `/solutions` AX 컨설팅 카드 하단의 "소개서 PDF 다운로드" 버튼.
+> **2026-09-03 추가** — `/solutions` 두 번째 카드(현재 'AX 전환 컨설팅') 하단의 "소개서 PDF 다운로드" 버튼.
 > 설계·경위: `docs/superpowers/plans/2026-08-30-ax-consulting-brochure-action-plan.md`
 
 - **버튼 문구·URL 수정**: 관리자 → 솔루션 관리(`/admin/solutions`)의 "소개서 다운로드"
