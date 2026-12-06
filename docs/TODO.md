@@ -158,6 +158,7 @@
 - [ ] 운영 실제출 검증: ref=internal-test → /admin/leads 반영 확인 후 테스트 리드 삭제
 - [ ] GA4 실시간 user_engagement 수신 확인
 - [x] 회사 소식 2편 slug 정리(2026-12-05) — `post-f661471d71`→`blog-reopen`, `3-ax-ax`→`ax-check-and-brochure`(ID 기준 데이터 수정, `scripts/one-off/2026-12-05-fix-blog-slugs.ts`), 옛 주소는 `next.config.ts` 308 리다이렉트
+- [x] 고객 사례 W2 slug 정리(2026-12-06) — `si-ax-9`→`case-ax-strategy-security-si`(ID 기준 데이터 수정, `scripts/one-off/2026-12-06-fix-blog-slug-w2.ts`), 옛 주소는 `next.config.ts` 308 리다이렉트
 - [x] 블로그 OG 이미지를 커버와 무관하게 네이비 기본 템플릿으로 통일(2026-12-06, A안) — 커버 위 제목 이중 표시·WebP 커버 500 해소. 성공사례(`/cases`) OG는 기존대로 썸네일 배경 사용
 - [x] Playwright 정리(2026-12-06) — 시간 제한 조정(test 90s·expect 15s·navigation 60s·webServer 180s, 개발 서버 유지), `blog-social-meta`는 글 주소 직접 진입 + og:title/og:image 각 1개 검증으로 변경(2개는 개발 모드 클라이언트 이동 시에만 발생, 운영 1개 확인). 기본 실행 결과 실패 9→2·통과 4→10·건너뜀 7→8(`cases-detail`은 등록 사례 0건이라 skip)
 - [ ] `/solutions` 소개서 다운로드 버튼이 운영에서 안 보임 — 카드 배지가 "AX 전환 컨설팅"으로 바뀌었는데 `src/app/solutions/page.tsx`가 `badge === "AX 컨설팅"`일 때만 버튼을 그림. `e2e/solutions-brochure.spec.ts` 실패 원인(2026-12-06 확인)
