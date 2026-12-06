@@ -22,6 +22,7 @@ export default async function AdminBlogEditPage({ params }: PageProps) {
         initial={{
           id: post.id,
           title: post.title,
+          slug: post.slug,
           categoryId: post.categoryId,
           excerpt: post.excerpt ?? "",
           coverImageUrl: post.coverImageUrl,

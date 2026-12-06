@@ -6,7 +6,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { BlogPostStatus, Prisma } from "@/generated/prisma/client";
-import { uniqueSlug } from "@/lib/blog-slug";
+import { getSlugInputError, normalizeSlugInput, uniqueSlug } from "@/lib/blog-slug";
 import { prisma } from "@/lib/prisma";
 import { requireBlogEditor } from "@/lib/require-blog-editor";
 import type { BlogPostContent } from "@/types/blocknote";
@@ -26,7 +26,37 @@ export type SaveBlogPostInput = {
   coverImageUrl?: string | null;
   content: BlogPostContent;
   status: BlogPostStatus;
+  /** 직접 입력한 주소(선택). 비우면 새 글은 자동 생성, 기존 글은 유지 */
+  slug?: string;
 };
+
+const SLUG_TAKEN_MESSAGE = "이미 사용 중인 주소입니다.";
+const PUBLISHED_SLUG_LOCKED_MESSAGE =
+  "발행된 글의 주소는 바꿀 수 없습니다. 변경이 필요하면 개발 요청(리다이렉트 함께 추가)해 주세요.";
+
+async function isSlugTakenByOther(slug: string, excludeId?: string): Promise<boolean> {
+  const row = await prisma.blogPost.findFirst({
+    where: excludeId ? { slug, id: { not: excludeId } } : { slug },
+    select: { id: true },
+  });
+  return row !== null;
+}
+
+function isUniqueViolation(e: unknown): boolean {
+  return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
+}
+
+/** 에디터 입력 중 주소 중복 확인용. 형식 오류·권한 없음은 사용 불가로 응답 */
+export async function isBlogSlugAvailable(
+  slug: string,
+  excludeId?: string
+): Promise<{ available: boolean }> {
+  const gate = await requireBlogEditor();
+  if (!gate.ok) return { available: false };
+  const normalized = normalizeSlugInput(slug.trim());
+  if (getSlugInputError(normalized)) return { available: false };
+  return { available: !(await isSlugTakenByOther(normalized, excludeId)) };
+}
 
 function normalizeCoverImageUrl(value: string | null | undefined): string | null {
   const trimmed = value?.trim() ?? "";
@@ -72,6 +102,12 @@ export async function saveBlogPost(
     return { success: false, message: "썸네일 URL 형식이 올바르지 않습니다." };
   }
 
+  const requestedSlug = normalizeSlugInput(input.slug?.trim() ?? "");
+  if (requestedSlug) {
+    const slugError = getSlugInputError(requestedSlug);
+    if (slugError) return { success: false, message: slugError };
+  }
+
   try {
     if (input.id) {
       const existing = await prisma.blogPost.findUnique({
@@ -79,6 +115,17 @@ export async function saveBlogPost(
         include: { category: { select: { slug: true } } },
       });
       if (!existing) return { success: false, message: "글을 찾을 수 없습니다." };
+
+      const slugChanged = Boolean(requestedSlug) && requestedSlug !== existing.slug;
+      if (slugChanged) {
+        if (existing.status === "PUBLISHED") {
+          return { success: false, message: PUBLISHED_SLUG_LOCKED_MESSAGE };
+        }
+        if (await isSlugTakenByOther(requestedSlug, existing.id)) {
+          return { success: false, message: SLUG_TAKEN_MESSAGE };
+        }
+      }
+      const nextSlug = slugChanged ? requestedSlug : existing.slug;
 
       const publishedAt =
         input.status === "PUBLISHED"
@@ -95,10 +142,12 @@ export async function saveBlogPost(
           content: contentJson,
           status: input.status,
           publishedAt,
+          ...(slugChanged ? { slug: nextSlug } : {}),
         },
       });
 
-      await revalidateBlogPaths(category.slug, existing.slug);
+      await revalidateBlogPaths(category.slug, nextSlug);
+      if (slugChanged) await revalidateBlogPaths(undefined, existing.slug);
       if (existing.category.slug !== category.slug) {
         await revalidateBlogPaths(existing.category.slug);
       }
@@ -107,14 +156,22 @@ export async function saveBlogPost(
         success: true,
         message: "저장되었습니다.",
         id: existing.id,
-        slug: existing.slug,
+        slug: nextSlug,
       };
     }
 
-    const slug = await uniqueSlug(title, async (s) => {
-      const row = await prisma.blogPost.findUnique({ where: { slug: s } });
-      return row !== null;
-    });
+    let slug: string;
+    if (requestedSlug) {
+      if (await isSlugTakenByOther(requestedSlug)) {
+        return { success: false, message: SLUG_TAKEN_MESSAGE };
+      }
+      slug = requestedSlug;
+    } else {
+      slug = await uniqueSlug(title, async (s) => {
+        const row = await prisma.blogPost.findUnique({ where: { slug: s } });
+        return row !== null;
+      });
+    }
 
     const created = await prisma.blogPost.create({
       data: {
@@ -138,6 +195,9 @@ export async function saveBlogPost(
       slug: created.slug,
     };
   } catch (e) {
+    if (requestedSlug && isUniqueViolation(e)) {
+      return { success: false, message: SLUG_TAKEN_MESSAGE };
+    }
     console.error("[saveBlogPost]", e);
     return { success: false, message: "저장 중 오류가 발생했습니다." };
   }

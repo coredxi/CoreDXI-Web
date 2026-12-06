@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   importBlogImageFromUrl,
@@ -16,7 +16,10 @@ import {
   isTiptapDocument,
 } from "@/types/blocknote";
 import type { TiptapEditorHandle } from "@/components/editor/TiptapEditor";
-import { deleteBlogPost, saveBlogPost } from "./actions";
+import { getSlugInputError, normalizeSlugInput } from "@/lib/blog-slug";
+import { deleteBlogPost, isBlogSlugAvailable, saveBlogPost } from "./actions";
+
+const SLUG_TAKEN_MESSAGE = "이미 사용 중인 주소입니다.";
 import type { BlogCategoryItem } from "@/lib/blog-categories";
 import type { BlogEditorInitial } from "./editor-types";
 
@@ -44,6 +47,40 @@ export function useBlogEditorForm({ mode, categories, initial }: Props) {
     [categories, categoryId]
   );
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
+  // [홍보팀] 글 주소(slug) — 발행된 글은 잠금(읽기 전용), 비우면 저장 시 자동 생성
+  const [slugInput, setSlugInputRaw] = useState(initial?.slug ?? "");
+  const [savedSlug, setSavedSlug] = useState(initial?.slug ?? "");
+  const [slugLocked, setSlugLocked] = useState(initial?.status === "PUBLISHED");
+  const [slugTaken, setSlugTaken] = useState(false);
+  const slugCandidate = normalizeSlugInput(slugInput.trim());
+  const slugError =
+    !slugLocked && slugCandidate ? getSlugInputError(slugCandidate) : null;
+
+  function setSlugInput(value: string) {
+    setSlugInputRaw(normalizeSlugInput(value));
+    setSlugTaken(false);
+  }
+
+  // 입력이 멈추고 0.4초 뒤 다른 글과 겹치는지 확인(저장 시 서버가 한 번 더 확인)
+  useEffect(() => {
+    if (slugLocked || !slugCandidate || slugError || slugCandidate === savedSlug) {
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      isBlogSlugAvailable(slugCandidate, postId)
+        .then((r) => {
+          if (!cancelled) setSlugTaken(!r.available);
+        })
+        .catch(() => {
+          // 확인 실패 시 저장 단계에서 서버가 최종 확인한다
+        });
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [slugCandidate, slugError, slugLocked, savedSlug, postId]);
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(
     initial?.coverImageUrl ?? null
   );
@@ -121,6 +158,14 @@ export function useBlogEditorForm({ mode, categories, initial }: Props) {
 
   async function submit(status: "DRAFT" | "PUBLISHED") {
     if (pending) return;
+    if (slugError) {
+      toast.error(slugError);
+      return;
+    }
+    if (slugTaken) {
+      toast.error(SLUG_TAKEN_MESSAGE);
+      return;
+    }
     setPending(true);
     try {
       let contentToSave: BlogPostContent = documentJson;
@@ -144,12 +189,20 @@ export function useBlogEditorForm({ mode, categories, initial }: Props) {
         coverImageUrl,
         content: contentToSave,
         status,
+        slug: slugLocked ? undefined : slugCandidate,
       });
 
       if (!result.success) {
         toast.error(result.message);
+        if (result.message === SLUG_TAKEN_MESSAGE) setSlugTaken(true);
         return;
       }
+
+      if (result.slug) {
+        setSavedSlug(result.slug);
+        setSlugInputRaw(result.slug);
+      }
+      setSlugLocked(status === "PUBLISHED");
 
       if (!postId && result.id) {
         setPostId(result.id);
@@ -198,6 +251,11 @@ export function useBlogEditorForm({ mode, categories, initial }: Props) {
     selectedCategoryName,
     excerpt,
     setExcerpt,
+    slugInput,
+    setSlugInput,
+    slugLocked,
+    slugError,
+    slugTaken,
     coverImageUrl,
     setCoverImageUrl,
     coverUploading,

@@ -8,6 +8,7 @@ import type { TiptapBlogContent } from "@/types/blocknote";
 import type { BlogCategoryItem } from "@/lib/blog-categories";
 import { BlogEditorToolbar } from "./BlogEditorToolbar";
 import { BlogEditorCoverUpload } from "./BlogEditorCoverUpload";
+import { BlogEditorSlugField } from "./BlogEditorSlugField";
 import { useBlogEditorForm } from "./useBlogEditorForm";
 import type { BlogEditorInitial } from "./editor-types";
 
@@ -60,6 +61,16 @@ export function BlogEditorForm({ mode, categories, initial }: Props) {
           placeholder="제목을 입력하세요"
           className="shrink-0 border-0 px-0 py-2 text-3xl font-semibold leading-tight shadow-none focus-visible:ring-0 min-h-[3.25rem] md:text-4xl"
           aria-label="제목"
+        />
+
+        <BlogEditorSlugField
+          title={form.title}
+          value={form.slugInput}
+          onChange={form.setSlugInput}
+          locked={form.slugLocked}
+          error={form.slugError}
+          taken={form.slugTaken}
+          pending={form.pending}
         />
 
         <div className="shrink-0 space-y-1.5">
